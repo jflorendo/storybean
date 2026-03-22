@@ -101,7 +101,7 @@ function compileTemplate(
 function createLangfuseClient(): Langfuse | null {
   const publicKey = process.env.LANGFUSE_PUBLIC_KEY;
   const secretKey = process.env.LANGFUSE_SECRET_KEY;
-  const host = process.env.LANGFUSE_HOST;
+  const host = process.env.LANGFUSE_BASE_URL;
 
   if (!publicKey || !secretKey) {
     return null;
@@ -125,10 +125,14 @@ export async function getPrompt(
       const prompt = await langfuse.getPrompt(name);
       const compiled = prompt.compile(variables);
       await langfuse.shutdownAsync();
+      console.log(`[Langfuse] ✅ Fetched prompt "${name}" (v${prompt.version})`);
       return compiled;
-    } catch {
+    } catch (err) {
+      console.warn(`[Langfuse] ⚠️ Failed to fetch "${name}", using fallback. Error:`, err);
       await langfuse.shutdownAsync();
     }
+  } else {
+    console.log(`[Langfuse] ℹ️ No credentials — using fallback for "${name}"`);
   }
 
   const fallback = FALLBACK_PROMPTS[name];

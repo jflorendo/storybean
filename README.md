@@ -50,7 +50,7 @@ See `.env.example` for all variables. The only **required** variable is:
 | `GOOGLE_AI_API_KEY` | Yes | Google AI Studio API key |
 | `LANGFUSE_PUBLIC_KEY` | No | Langfuse public key (enables prompt management) |
 | `LANGFUSE_SECRET_KEY` | No | Langfuse secret key |
-| `LANGFUSE_HOST` | No | Langfuse host (defaults to cloud.langfuse.com) |
+| `LANGFUSE_BASE_URL` | No | Langfuse host (defaults to cloud.langfuse.com) |
 | `KV_REST_API_URL` | No | Vercel KV URL (enables budget tracking) |
 | `KV_REST_API_TOKEN` | No | Vercel KV token |
 | `DAILY_TOKEN_BUDGET` | No | Max tokens per day (default: 50000) |
@@ -131,7 +131,7 @@ In Langfuse, label each prompt version as **production** so the app fetches the 
 
 ### Step 4: Add environment variables
 
-Add `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_HOST` to your `.env.local` or Vercel project settings.
+Add `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and `LANGFUSE_BASE_URL` to your `.env.local` or Vercel project settings.
 
 ### Fallback behaviour
 
