@@ -144,7 +144,7 @@ export async function generateNextScene(
     history,
     choiceCaption,
     step: String(step),
-    isFinal: isFinal ? "true" : "",
+    finalInstruction: isFinal ? "This is the final happy ending — no choices needed." : "Generate the next scene + 2 new choices.",
   });
 
   const result = await model.generateContent(prompt);

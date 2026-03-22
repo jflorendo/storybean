@@ -40,6 +40,51 @@ Image prompt style guide:
 - Always end with: "no scary elements, simple shapes, soft edges, warm lighting"`,
 
   "storybean-image-generation": `cute watercolour cartoon, child-friendly, bright colours, no text, no scary elements. {{imagePrompt}}`,
+
+  "storybean-opening-scene": `Create an opening scene for a children's story about {{theme}}.
+Theme: {{themeDescription}}
+
+Return ONLY valid JSON (no markdown):
+{
+  "caption": "3-6 word opening caption",
+  "imagePrompt": "Cute watercolour cartoon illustration, bright cheerful colours, child-friendly, 2-5 year old, [scene description], no scary elements, simple shapes, soft edges, warm lighting",
+  "choices": [
+    { "id": "a", "caption": "2-3 word choice", "imagePrompt": "Cute watercolour cartoon, child-friendly, bright colours, [choice A scene], no scary elements" },
+    { "id": "b", "caption": "2-3 word choice", "imagePrompt": "Cute watercolour cartoon, child-friendly, bright colours, [choice B scene], no scary elements" }
+  ]
+}
+
+Rules:
+- Caption max 6 words, simple vocabulary for 2-5 year olds
+- Choices must be clearly different and visually distinct
+- Choices should feel like gentle, fun decisions (not right/wrong)
+- Keep everything joyful, warm, safe. No scary content ever.`,
+
+  "storybean-next-scene": `Continue a children's story about {{theme}}.
+Story so far: {{history}}
+The child chose: "{{choiceCaption}}"
+This is scene {{step}} of 4. {{finalInstruction}}
+
+Return ONLY valid JSON (no markdown).
+If this is NOT the final scene:
+{
+  "caption": "3-6 word scene caption",
+  "imagePrompt": "Cute watercolour cartoon illustration, bright cheerful colours, child-friendly, 2-5 year old, [scene description], no scary elements, warm lighting",
+  "choices": [
+    { "id": "a", "caption": "2-3 word choice", "imagePrompt": "..." },
+    { "id": "b", "caption": "2-3 word choice", "imagePrompt": "..." }
+  ]
+}
+If this IS the final scene:
+{
+  "caption": "3-6 word happy ending caption",
+  "imagePrompt": "Cute watercolour cartoon illustration, bright cheerful colours, child-friendly, 2-5 year old, happy ending scene, [description], no scary elements, warm lighting"
+}
+
+Rules:
+- Caption max 6 words
+- All content safe and joyful for 2-5 year olds
+- Educational tie-in to the theme where natural`,
 };
 
 function compileTemplate(
