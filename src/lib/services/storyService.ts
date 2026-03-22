@@ -40,7 +40,8 @@ export async function generateStory(themeId: ThemeId): Promise<Story> {
 
   await recordTokenUsage(totalTokens);
 
-  const parsed = JSON.parse(text);
+  const clean = text.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
+  const parsed = JSON.parse(clean);
   const scenes: Scene[] = parsed.scenes.map(
     (s: { id: number; caption: string; imagePrompt: string }) => ({
       id: s.id,
