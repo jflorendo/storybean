@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { getPrompt } from "@/lib/prompts";
 import { THEME_MAP } from "@/lib/constants/themes";
-import { Scene, Story, ThemeId } from "@/lib/types/story";
+import { Scene, Story, StoryScene, ThemeId } from "@/lib/types/story";
 import { checkBudget, recordTokenUsage } from "./budgetService";
 
 function createGoogleAI(): GoogleGenerativeAI {
@@ -89,4 +89,82 @@ export async function generateSceneImage(
   }
 
   throw new Error("No image generated");
+}
+
+export async function generateOpeningScene(themeId: ThemeId): Promise<StoryScene> {
+  await checkBudget();
+
+  const theme = THEME_MAP[themeId];
+  const genAI = createGoogleAI();
+  const model = genAI.getGenerativeModel({
+    model: "gemini-2.5-flash",
+    generationConfig: { temperature: 0.3 },
+  });
+
+  const prompt = await getPrompt("storybean-opening-scene", {
+    theme: theme.label,
+    themeDescription: theme.description,
+  });
+
+  const result = await model.generateContent(prompt);
+  const response = result.response;
+  const text = response.text();
+  const totalTokens = response.usageMetadata?.totalTokenCount ?? 0;
+  await recordTokenUsage(totalTokens);
+
+  const clean = text.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "").trim();
+  const parsed = JSON.parse(clean);
+
+  return {
+    id: 1,
+    caption: parsed.caption,
+    imagePrompt: parsed.imagePrompt,
+    choices: parsed.choices,
+  };
+}
+
+export async function generateNextScene(
+  themeId: ThemeId,
+  step: number,
+  choiceCaption: string,
+  history: string
+): Promise<StoryScene> {
+  await checkBudget();
+
+  const theme = THEME_MAP[themeId];
+  const isFinal = step === 4;
+  const genAI = createGoogleAI();
+  const model = genAI.getGenerativeModel({
+    model: "gemini-2.5-flash",
+    generationConfig: { temperature: 0.3 },
+  });
+
+  const prompt = await getPrompt("storybean-next-scene", {
+    theme: theme.label,
+    history,
+    choiceCaption,
+    step: String(step),
+    isFinal: isFinal ? "true" : "",
+  });
+
+  const result = await model.generateContent(prompt);
+  const response = result.response;
+  const text = response.text();
+  const totalTokens = response.usageMetadata?.totalTokenCount ?? 0;
+  await recordTokenUsage(totalTokens);
+
+  const clean = text.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "").trim();
+  const parsed = JSON.parse(clean);
+
+  const scene: StoryScene = {
+    id: step,
+    caption: parsed.caption,
+    imagePrompt: parsed.imagePrompt,
+  };
+
+  if (!isFinal && parsed.choices) {
+    scene.choices = parsed.choices;
+  }
+
+  return scene;
 }
