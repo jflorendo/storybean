@@ -13,6 +13,23 @@
   --color-theme-values: #FF6B9D;
 }
 
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    #c7d8f8 0%,
+    #e8f0fe 40%,
+    #d4e4fc 60%,
+    #c7d8f8 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
 html,
 body {
   height: 100%;

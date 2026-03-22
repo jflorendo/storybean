@@ -108,19 +108,8 @@ export default function SceneView({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex flex-col items-center"
-            >
-              <motion.span
-                animate={{ rotate: 360 }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                className="text-6xl"
-              >
-                🎨
-              </motion.span>
-              <p className="font-[family-name:var(--font-fredoka)] text-lg text-sky-600 mt-4">
-                Painting...
-              </p>
-            </motion.div>
+              className="absolute inset-0 shimmer"
+            />
           ) : imageUrl ? (
             <motion.img
               key={`scene-${scene.id}`}
@@ -187,23 +176,20 @@ export default function SceneView({
                 onClick={() => onChoice(choice)}
                 className="flex flex-col items-center w-[44%] max-w-[200px]"
               >
-                <div className="w-full aspect-square rounded-xl overflow-hidden bg-sky-100 flex items-center justify-center">
+                <div className="w-full aspect-square rounded-xl overflow-hidden bg-sky-100 relative flex items-center justify-center">
                   {choiceImages[choice.id] ? (
                     <motion.img
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
+                      transition={{ duration: 0.3 }}
                       src={choiceImages[choice.id]}
                       alt={choice.caption}
                       className="w-full h-full object-cover"
                     />
+                  ) : loadingChoices ? (
+                    <div className="absolute inset-0 shimmer" />
                   ) : (
-                    <motion.span
-                      animate={{ y: [0, -8, 0] }}
-                      transition={{ duration: 0.6, repeat: Infinity, ease: "easeInOut" }}
-                      className="text-4xl"
-                    >
-                      {loadingChoices ? "🎨" : "🖼️"}
-                    </motion.span>
+                    <span className="text-4xl">🖼️</span>
                   )}
                 </div>
                 <p className="font-[family-name:var(--font-fredoka)] text-base font-bold text-amber-800 mt-2">
