@@ -60,11 +60,11 @@ export async function generateSceneImage(
 
   const genAI = createGoogleAI();
   const model = genAI.getGenerativeModel({
-    model: "gemini-2.0-flash-exp",
+    model: "gemini-3.1-flash-image-preview",
     generationConfig: {
       temperature: 0.3,
       // @ts-expect-error responseModalities is supported but not in types
-      responseModalities: ["image", "text"],
+      responseModalities: ["IMAGE", "TEXT"],
     },
   });
 
