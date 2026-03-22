@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Scene } from "@/lib/types/story";
+import { StoryScene, Choice } from "@/lib/types/story";
 import { isValidTheme } from "@/lib/constants/themes";
 import LoadingScreen from "@/components/LoadingScreen";
 import BudgetExhaustedScreen from "@/components/BudgetExhaustedScreen";
@@ -17,9 +17,12 @@ export default function StoryPage() {
   const theme = params.theme as string;
 
   const [state, setState] = useState<StoryState>("loading");
-  const [scenes, setScenes] = useState<Scene[]>([]);
-  const [currentScene, setCurrentScene] = useState(0);
+  const [currentScene, setCurrentScene] = useState<StoryScene | null>(null);
+  const [step, setStep] = useState(1);
+  const [sceneHistory, setSceneHistory] = useState<string[]>([]);
+  const endTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Load opening scene on mount
   useEffect(() => {
     if (!isValidTheme(theme)) {
       router.replace("/");
@@ -28,7 +31,7 @@ export default function StoryPage() {
 
     const controller = new AbortController();
 
-    fetch("/api/story/generate", {
+    fetch("/api/story/start", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ theme }),
@@ -40,8 +43,10 @@ export default function StoryPage() {
           setState("budget_exhausted");
           return;
         }
-        if (json.data?.scenes) {
-          setScenes(json.data.scenes);
+        if (json.data?.scene) {
+          setCurrentScene(json.data.scene);
+          setSceneHistory([json.data.scene.caption]);
+          setStep(1);
           setState("playing");
         } else {
           setState("error");
@@ -56,13 +61,64 @@ export default function StoryPage() {
     return () => controller.abort();
   }, [theme, router]);
 
-  const handleNext = useCallback(() => {
-    if (currentScene < scenes.length - 1) {
-      setCurrentScene((prev) => prev + 1);
-    } else {
-      setState("ended");
+  // Auto-advance to end screen on final scene after 4 seconds
+  useEffect(() => {
+    if (state === "playing" && currentScene && !currentScene.choices) {
+      endTimerRef.current = setTimeout(() => {
+        setState("ended");
+      }, 4000);
+      return () => {
+        if (endTimerRef.current) clearTimeout(endTimerRef.current);
+      };
     }
-  }, [currentScene, scenes.length]);
+  }, [state, currentScene]);
+
+  const handleChoice = useCallback(
+    (choice: Choice) => {
+      if (!currentScene) return;
+
+      const nextStep = step + 1;
+      const history = sceneHistory.join(" → ");
+
+      setState("loading");
+      setCurrentScene(null);
+
+      fetch("/api/story/next", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          theme,
+          step: nextStep,
+          choiceCaption: choice.caption,
+          history,
+        }),
+      })
+        .then((res) => res.json())
+        .then((json) => {
+          if (json.error?.code === "BUDGET_EXHAUSTED") {
+            setState("budget_exhausted");
+            return;
+          }
+          if (json.data?.scene) {
+            setCurrentScene(json.data.scene);
+            setSceneHistory((prev) => [...prev, json.data.scene.caption]);
+            setStep(nextStep);
+            setState("playing");
+          } else {
+            setState("error");
+          }
+        })
+        .catch(() => {
+          setState("error");
+        });
+    },
+    [currentScene, step, sceneHistory, theme]
+  );
+
+  const handleNext = useCallback(() => {
+    if (endTimerRef.current) clearTimeout(endTimerRef.current);
+    setState("ended");
+  }, []);
 
   if (state === "loading") return <LoadingScreen />;
   if (state === "budget_exhausted") return <BudgetExhaustedScreen />;
@@ -85,13 +141,14 @@ export default function StoryPage() {
     );
   }
 
-  if (scenes.length === 0) return <LoadingScreen />;
+  if (!currentScene) return <LoadingScreen />;
 
   return (
     <SceneView
-      scene={scenes[currentScene]}
-      sceneIndex={currentScene}
-      totalScenes={scenes.length}
+      scene={currentScene}
+      sceneIndex={step - 1}
+      totalScenes={4}
+      onChoice={handleChoice}
       onNext={handleNext}
     />
   );
