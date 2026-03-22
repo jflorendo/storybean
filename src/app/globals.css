@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+  --font-body: var(--font-nunito);
+  --font-heading: var(--font-fredoka);
+
+  --color-theme-animals: #FF8C42;
+  --color-theme-colours: #9B59B6;
+  --color-theme-numbers: #2ECC71;
+  --color-theme-shapes: #3498DB;
+  --color-theme-values: #FF6B9D;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-body), sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  -webkit-tap-highlight-color: transparent;
+}
